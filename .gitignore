@@ -1,0 +1,26 @@
+# secrets
+.env
+
+# data and generated artefacts (CORD is downloaded, never committed)
+/data/
+/outputs/
+/cache/
+*.db
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# os / editors
+.DS_Store
+.vscode/
+.idea/
+
+# local tool state
+.claude/
