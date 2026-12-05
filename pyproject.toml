@@ -5,6 +5,9 @@ description = "Extract and validate fields from Indian GST invoices; compares OC
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
 dependencies = [
+    "huggingface-hub>=2.6.0",
+    "pillow>=13.0.0",
+    "pyarrow>=26.0.1",
     "pydantic>=2.7",
     "scipy>=1.17.1",
 ]

@@ -51,6 +51,18 @@ uv run pytest
 
 Tesseract must be installed separately (`brew install tesseract` on macOS, `apt install tesseract-ocr` on Debian/Ubuntu).
 
+Download CORD v2 (about 2.3 GB of parquet files, into the git-ignored `data/cord/`):
+
+```bash
+uv run python scripts/download_cord.py
+```
+
+If the download fails with a TLS or "CAS client" error (some proxies and sandboxes block the Hugging Face Xet backend or the macOS keychain), retry over plain HTTPS with the system CA bundle:
+
+```bash
+HF_HUB_DISABLE_XET=1 SSL_CERT_FILE=/etc/ssl/cert.pem uv run python scripts/download_cord.py
+```
+
 ## Project layout
 
 ```

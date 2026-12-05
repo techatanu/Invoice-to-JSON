@@ -39,9 +39,23 @@ def test_parse_amount_indonesian_style(raw, want):
     assert parse_amount(raw, style="id") == Decimal(want)
 
 
-@pytest.mark.parametrize("raw", [None, "", "abc", "Total", "-"])
+@pytest.mark.parametrize("raw", [None, "", "abc", "Total", "-", "18%", "10.000%"])
 def test_parse_amount_returns_none_for_non_amounts(raw):
     assert parse_amount(raw) is None
+
+
+@pytest.mark.parametrize(
+    "raw, style, want",
+    [
+        ("Total: ₹1,475.00", "in", "1475.00"),
+        ("CGST @ 9% 112.50", "in", "112.50"),     # rate is not the amount
+        ("TOTAL 47,499", "id", "47499"),          # CORD annotation quirks
+        ("10% 4,818", "id", "4818"),
+        ("Pb1 10% 7,000", "id", "7000"),
+    ],
+)
+def test_parse_amount_takes_the_amount_out_of_labelled_text(raw, style, want):
+    assert parse_amount(raw, style=style) == Decimal(want)
 
 
 @pytest.mark.parametrize(

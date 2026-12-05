@@ -13,6 +13,8 @@ AmountStyle = Literal["in", "id"]
 
 _CURRENCY = re.compile(r"(?i)(₹|rs\.?|inr|rp\.?|idr|\$)")
 _AMOUNT_SHAPE = re.compile(r"^\(?-?\(?[\d.,]*\d[\d.,]*\)?$")
+_NUMBER_TOKEN = re.compile(r"\(?-?[\d.,]*\d[\d.,]*\)?")
+_PERCENT = re.compile(r"\d+(?:[.,]\d+)?\s*%")
 
 # Day-first, because Indian invoices write 05/11/2026 for 5 November.
 # Two-digit-year formats come first: %Y would happily read "26" as year 0026.
@@ -40,9 +42,15 @@ def parse_amount(raw: str | float | int | Decimal | None,
 
     s = _CURRENCY.sub("", raw)
     s = re.sub(r"/-\s*$", "", s)  # "500/-"
-    s = re.sub(r"\s+", "", s)
-    if not _AMOUNT_SHAPE.match(s):
-        return None
+    s = _PERCENT.sub(" ", s)      # "CGST @ 9% 112.50": the rate is not the amount
+    compact = re.sub(r"\s+", "", s)
+    if _AMOUNT_SHAPE.match(compact):
+        s = compact
+    else:  # labelled text like "Total: 1,475.00": take the last number in it
+        tokens = _NUMBER_TOKEN.findall(s)
+        if not tokens:
+            return None
+        s = tokens[-1]
     negative = "-" in s or (s.startswith("(") and s.endswith(")"))
     s = s.strip("()-")
 
@@ -60,6 +68,26 @@ def parse_amount(raw: str | float | int | Decimal | None,
     except InvalidOperation:
         return None
     return -value if negative else value
+
+
+def parse_quantity(raw: str | float | int | None) -> Decimal | None:
+    """Parse a quantity like "2", "x2", "2 X", "1.000X", "0.264X" (kg) or "*1 Pcs".
+
+    Quantities are small, so a single "." or "," is always a decimal point here
+    ("1.000X" is one item, not a thousand).
+    """
+    if raw is None:
+        return None
+    if isinstance(raw, (int, float, Decimal)):
+        return Decimal(str(raw))
+    s = re.sub(r"[^\d.,]", "", raw).strip(".,").replace(",", ".")
+    if not any(ch.isdigit() for ch in s):
+        return None
+    whole, _, rest = s.partition(".")
+    try:
+        return Decimal(f"{whole}.{rest.replace('.', '')}" if rest else whole)
+    except InvalidOperation:
+        return None
 
 
 def parse_date(raw: str | None) -> str | None:
