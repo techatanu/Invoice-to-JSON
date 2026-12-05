@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 10pt; color: #1d1d1f; }
+  .top { display: flex; align-items: flex-start; }
+  .top h1 { font-size: 30pt; margin: 0; font-weight: 300; letter-spacing: 3px; color: #0a6e6e; }
+  .top .meta { margin-left: auto; text-align: right; line-height: 1.6; }
+  .muted { color: #777; }
+  .cols { display: flex; gap: 24px; margin: 22px 0; }
+  .cols > div { flex: 1; background: #f4f7f7; padding: 10px 12px; border-radius: 6px; }
+  .cols h4 { margin: 0 0 4px; font-size: 8.5pt; text-transform: uppercase; color: #0a6e6e; letter-spacing: 1px; }
+  table.items { width: 100%; border-collapse: collapse; }
+  table.items th { font-size: 8.5pt; text-transform: uppercase; color: #777; text-align: left; padding: 6px 4px; border-bottom: 1px solid #ccc; }
+  table.items td { padding: 9px 4px; border-bottom: 1px solid #eee; }
+  .num { text-align: right; white-space: nowrap; }
+  .sum { width: 40%; margin-left: auto; margin-top: 10px; border-collapse: collapse; }
+  .sum td { padding: 5px 4px; }
+  .sum .total td { font-size: 13pt; font-weight: bold; color: #0a6e6e; border-top: 2px solid #0a6e6e; }
+  .notes { margin-top: 28px; font-size: 9pt; }
+</style></head>
+<body>
+  <div class="top">
+    <h1>INVOICE</h1>
+    <div class="meta">
+      <span class="muted">Invoice No</span> <b>{{ v.invoice_number }}</b><br>
+      <span class="muted">Invoice Date</span> {{ v.date }}<br>
+      <span class="muted">Due Date</span> {{ v.due_date }}
+    </div>
+  </div>
+  <div class="cols">
+    <div><h4>Billed by</h4><b>{{ v.supplier.name }}</b><br>{{ v.supplier.street }}<br>
+      {{ v.supplier.city }}, {{ v.supplier.state }} {{ v.supplier.pincode }}<br>
+      GSTIN: {{ v.supplier.gstin }}<br>{{ v.supplier.email }}</div>
+    <div><h4>Billed to</h4><b>{{ v.buyer.name }}</b><br>{{ v.buyer.street }}<br>
+      {{ v.buyer.city }}, {{ v.buyer.state }} {{ v.buyer.pincode }}<br>
+      GSTIN: {{ v.buyer.gstin }}<br>Place of Supply: {{ v.place_of_supply }}</div>
+  </div>
+  <table class="items">
+    <tr><th>Item</th><th>SAC</th><th class="num">Qty / Hrs</th><th class="num">Rate (&#8377;)</th><th class="num">Amount (&#8377;)</th></tr>
+    {% for it in v.lines %}
+    <tr><td>{{ it.description }}</td><td>{{ it.code }}</td><td class="num">{{ it.qty }}</td>
+        <td class="num">{{ it.price }}</td><td class="num">{{ it.amount }}</td></tr>
+    {% endfor %}
+  </table>
+  <table class="sum">
+    <tr><td class="muted">Amount</td><td class="num">{{ v.subtotal }}</td></tr>
+    {% for label, amt in v.tax_rows %}<tr><td class="muted">{{ label }}</td><td class="num">{{ amt }}</td></tr>{% endfor %}
+    <tr class="total"><td>Total (INR)</td><td class="num">&#8377;{{ v.total }}</td></tr>
+  </table>
+  <div class="notes"><b>Total in words:</b> {{ v.amount_words }}<br><br>
+    <b>Bank details</b><br>{{ v.bank.name }} &middot; A/c {{ v.bank.account }} &middot; IFSC {{ v.bank.ifsc }}<br><br>
+    <span class="muted">Payment due within 15 days. Please quote the invoice number with your payment.</span></div>
+</body></html>

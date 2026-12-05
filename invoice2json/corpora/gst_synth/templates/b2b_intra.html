@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 14mm; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; color: #111; }
+  .frame { border: 1.2px solid #222; }
+  .title { text-align: center; font-weight: bold; font-size: 15pt; padding: 6px; border-bottom: 1.2px solid #222; letter-spacing: 2px; }
+  .row { display: flex; border-bottom: 1px solid #222; }
+  .cell { padding: 6px 8px; flex: 1; }
+  .cell + .cell { border-left: 1px solid #222; }
+  .supplier-name { font-size: 13pt; font-weight: bold; }
+  .label { color: #444; }
+  table.items { width: 100%; border-collapse: collapse; }
+  table.items th, table.items td { border: 1px solid #222; padding: 5px 6px; }
+  table.items th { background: #eee; font-size: 9pt; }
+  .num { text-align: right; white-space: nowrap; }
+  .totals { width: 45%; margin-left: auto; border-collapse: collapse; }
+  .totals td { padding: 4px 8px; border-bottom: 1px solid #ccc; }
+  .grand td { font-weight: bold; font-size: 11.5pt; border-top: 1.5px solid #222; }
+  .words { padding: 6px 8px; border-top: 1px solid #222; }
+  .foot { display: flex; padding: 8px; border-top: 1px solid #222; font-size: 9pt; }
+  .sign { margin-left: auto; text-align: right; }
+</style></head>
+<body><div class="frame">
+  <div class="title">TAX INVOICE</div>
+  <div class="row">
+    <div class="cell">
+      <div class="supplier-name">{{ v.supplier.name }}</div>
+      {{ v.supplier.street }}<br>{{ v.supplier.city }}, {{ v.supplier.state }} - {{ v.supplier.pincode }}<br>
+      Ph: {{ v.supplier.phone }}<br>
+      <b>GSTIN/UIN: {{ v.supplier.gstin }}</b><br>
+      State Name: {{ v.supplier.state }}, Code: {{ v.supplier.state_code }}
+    </div>
+    <div class="cell">
+      <span class="label">Invoice No.:</span> <b>{{ v.invoice_number }}</b><br>
+      <span class="label">Dated:</span> <b>{{ v.date }}</b><br>
+      <span class="label">Place of Supply:</span> {{ v.place_of_supply }}<br>
+      <span class="label">Mode/Terms of Payment:</span> 30 days<br>
+      <span class="label">Reverse Charge:</span> No
+    </div>
+  </div>
+  <div class="row">
+    <div class="cell">
+      <span class="label">Buyer (Bill to)</span><br>
+      <b>{{ v.buyer.name }}</b><br>
+      {{ v.buyer.street }}<br>{{ v.buyer.city }}, {{ v.buyer.state }} - {{ v.buyer.pincode }}<br>
+      GSTIN/UIN: {{ v.buyer.gstin }}
+    </div>
+  </div>
+  <table class="items">
+    <tr><th>Sl No.</th><th>Description of Goods</th><th>HSN/SAC</th><th>Quantity</th><th>Rate</th><th>Amount</th></tr>
+    {% for it in v.lines %}
+    <tr><td>{{ it.sno }}</td><td>{{ it.description }}</td><td>{{ it.code }}</td>
+        <td class="num">{{ it.qty }} Nos</td><td class="num">{{ it.price }}</td><td class="num">{{ it.amount }}</td></tr>
+    {% endfor %}
+  </table>
+  <table class="totals">
+    <tr><td>Taxable Value</td><td class="num">{{ v.subtotal }}</td></tr>
+    {% for label, amt in v.tax_rows %}<tr><td>{{ label }}</td><td class="num">{{ amt }}</td></tr>{% endfor %}
+    <tr><td>Round Off</td><td class="num">{{ v.round_off }}</td></tr>
+    <tr class="grand"><td>Total</td><td class="num">&#8377; {{ v.total }}</td></tr>
+  </table>
+  <div class="words"><span class="label">Amount Chargeable (in words):</span> <b>{{ v.amount_words }}</b></div>
+  <div class="foot">
+    <div>Company's Bank Details<br>Bank: {{ v.bank.name }}<br>A/c No.: {{ v.bank.account }}<br>IFSC: {{ v.bank.ifsc }}</div>
+    <div class="sign">for {{ v.supplier.name }}<br><br><br>Authorised Signatory</div>
+  </div>
+</div>
+<p style="text-align:center;font-size:8pt;color:#555">This is a Computer Generated Invoice</p>
+</body></html>

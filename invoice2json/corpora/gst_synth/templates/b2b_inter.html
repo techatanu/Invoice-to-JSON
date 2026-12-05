@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 0; }
+  body { font-family: Georgia, "Times New Roman", serif; font-size: 10.5pt; color: #222; margin: 0; }
+  .band { background: #3b4a5a; color: #fff; padding: 18px 28px; display: flex; align-items: flex-end; }
+  .band h1 { margin: 0; font-size: 20pt; font-weight: normal; }
+  .band .meta { margin-left: auto; text-align: right; font-size: 10pt; }
+  .wrap { padding: 18px 28px; }
+  .parties { display: flex; gap: 30px; margin-bottom: 14px; }
+  .parties > div { flex: 1; }
+  .caps { font-variant: small-caps; color: #3b4a5a; font-weight: bold; letter-spacing: 1px; }
+  table.items { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  table.items th { text-align: left; border-bottom: 2px solid #3b4a5a; padding: 6px 4px; font-size: 9.5pt; }
+  table.items td { padding: 7px 4px; border-bottom: 1px dotted #999; }
+  .num { text-align: right; white-space: nowrap; }
+  .summary { width: 42%; margin-left: auto; margin-top: 12px; border-collapse: collapse; }
+  .summary td { padding: 4px 4px; }
+  .summary .due td { border-top: 2px solid #3b4a5a; font-weight: bold; font-size: 12pt; padding-top: 7px; }
+  .words { margin-top: 14px; font-style: italic; }
+  .small { font-size: 8.5pt; color: #555; margin-top: 30px; }
+</style></head>
+<body>
+  <div class="band">
+    <div><h1>{{ v.supplier.name }}</h1>{{ v.supplier.city }}, {{ v.supplier.state }} &middot; GSTIN {{ v.supplier.gstin }}</div>
+    <div class="meta">TAX INVOICE<br>Invoice # {{ v.invoice_number }}<br>Invoice Date: {{ v.date }}</div>
+  </div>
+  <div class="wrap">
+    <div class="parties">
+      <div><span class="caps">Supplier</span><br>{{ v.supplier.name }}<br>{{ v.supplier.street }}<br>
+        {{ v.supplier.city }} {{ v.supplier.pincode }}<br>{{ v.supplier.email }}</div>
+      <div><span class="caps">Billed To</span><br><b>{{ v.buyer.name }}</b><br>{{ v.buyer.street }}<br>
+        {{ v.buyer.city }}, {{ v.buyer.state }} {{ v.buyer.pincode }}<br>GSTIN: {{ v.buyer.gstin }}</div>
+      <div><span class="caps">Place of Supply</span><br>{{ v.place_of_supply }}<br><br>
+        <span class="caps">Due Date</span><br>{{ v.due_date }}</div>
+    </div>
+    <table class="items">
+      <tr><th>#</th><th>Item &amp; Description</th><th>HSN</th><th class="num">Qty</th><th class="num">Unit Price</th><th class="num">Taxable Amt</th></tr>
+      {% for it in v.lines %}
+      <tr><td>{{ it.sno }}</td><td>{{ it.description }}</td><td>{{ it.code }}</td>
+          <td class="num">{{ it.qty }}</td><td class="num">{{ it.price }}</td><td class="num">{{ it.amount }}</td></tr>
+      {% endfor %}
+    </table>
+    <table class="summary">
+      <tr><td>Sub Total</td><td class="num">{{ v.subtotal }}</td></tr>
+      {% for label, amt in v.tax_rows %}<tr><td>{{ label }}</td><td class="num">{{ amt }}</td></tr>{% endfor %}
+      <tr><td>Rounding</td><td class="num">{{ v.round_off }}</td></tr>
+      <tr class="due"><td>Balance Due</td><td class="num">Rs. {{ v.total }}</td></tr>
+    </table>
+    <div class="words">Total in words: {{ v.amount_words }}</div>
+    <div class="small">Payment to {{ v.bank.name }}, A/c {{ v.bank.account }}, IFSC {{ v.bank.ifsc }}.
+      Goods once sold will not be taken back. Subject to {{ v.supplier.city }} jurisdiction.</div>
+  </div>
+</body></html>

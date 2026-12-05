@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  @page { size: 80mm 400mm; margin: 4mm; }
+  body { font-family: "Courier New", Courier, monospace; font-size: 8.6pt; color: #000; }
+  .c { text-align: center; }
+  .hr { border-top: 1px dashed #000; margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 1px 0; vertical-align: top; }
+  .r { text-align: right; white-space: nowrap; }
+  .big { font-size: 11pt; font-weight: bold; }
+</style></head>
+<body>
+  <div class="c big">{{ v.supplier.name | upper }}</div>
+  <div class="c">{{ v.supplier.street }}<br>{{ v.supplier.city | upper }} - {{ v.supplier.pincode }}<br>
+    PH: {{ v.supplier.phone }}<br>GSTIN: {{ v.supplier.gstin }}</div>
+  <div class="hr"></div>
+  <div class="c"><b>TAX INVOICE</b></div>
+  <table><tr><td>Bill No: {{ v.invoice_number }}</td><td class="r">Dt: {{ v.date }}</td></tr>
+    <tr><td>Cashier: {{ v.cashier }}</td><td class="r">{{ v.time }}</td></tr>
+    <tr><td colspan="2">Customer: {{ v.buyer.name }}</td></tr></table>
+  <div class="hr"></div>
+  <table>
+    <tr><td><b>Item</b></td><td class="r"><b>Qty x Rate</b></td><td class="r"><b>Amt</b></td></tr>
+    {% for it in v.lines %}
+    <tr><td colspan="3">{{ it.description }}</td></tr>
+    <tr><td></td><td class="r">{{ it.qty }} x {{ it.price }}</td><td class="r">{{ it.amount }}</td></tr>
+    {% endfor %}
+  </table>
+  <div class="hr"></div>
+  <table>
+    <tr><td>Sub Total</td><td class="r">{{ v.subtotal }}</td></tr>
+    {% for label, amt in v.tax_rows %}<tr><td>{{ label }}</td><td class="r">{{ amt }}</td></tr>{% endfor %}
+    <tr><td>Round Off</td><td class="r">{{ v.round_off }}</td></tr>
+  </table>
+  <div class="hr"></div>
+  <table><tr class="big"><td>NET AMOUNT</td><td class="r">{{ v.total }}</td></tr></table>
+  <div class="hr"></div>
+  <div>Items: {{ v.lines | length }}</div>
+  <div class="c" style="margin-top:6px">Goods once sold will not be taken back.<br>
+    THANK YOU! VISIT AGAIN</div>
+</body></html>

@@ -1,0 +1,23 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "createdAt": "2026-12-05T01:01:40.921Z",
+        "reason": "Claude: synthetic invoice fixture rendered to images for OCR; Arial mimics real Tally-style Indian tax invoices"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "invoice2json/corpora/gst_synth/templates/service.html"
+        ],
+        "createdAt": "2026-12-05T01:01:40.940Z",
+        "reason": "Claude: fixture page rasterised for OCR testing, never served as a web page; heading tags only drive visual layout"
+      }
+    ]
+  }
+}
